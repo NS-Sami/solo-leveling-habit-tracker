@@ -102,7 +102,9 @@ await step('the sign-in screen appears at the Pages path, and fits a phone', asy
   const phone = await open(PHONE);
   await phone.page.getByRole('heading', { name: 'Sign In' }).waitFor();
   assert(await noOverflow(phone.page), 'sign-in page overflows on a phone');
-  await phone.page.screenshot({ path: path.join(root, 'docs/screenshots/08-sign-in-mobile.png') });
+  if (process.env.UPDATE_SCREENSHOTS === '1') {
+    await phone.page.screenshot({ path: path.join(root, 'docs/screenshots/08-sign-in-mobile.png') });
+  }
   await phone.ctx.close();
 });
 
@@ -388,6 +390,9 @@ await step('reset asks for confirmation, then clears the account on every device
   await page.getByRole('button', { name: 'Reset everything' }).click();
   await page.getByText('in your account, on all your devices').waitFor();
   await page.getByRole('button', { name: 'Erase & reset' }).click();
+  // The dialog closes after the IndexedDB transaction queues the reset.
+  // Until then the badge can still show Saved from the previous operation.
+  await page.getByRole('button', { name: 'Erase & reset' }).waitFor({ state: 'hidden' });
   await saved(page);
   const live = (await serverRows('completions', A)).filter((r) => !r.deleted_at);
   assert(live.length === 0, `${live.length} completions survived`);

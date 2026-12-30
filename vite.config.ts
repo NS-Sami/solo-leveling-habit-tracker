@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 // `base: './'` makes the build work from any sub-path
 // (GitHub Pages project sites, Netlify, Vercel, Cloudflare Pages, a USB stick...).
@@ -8,6 +10,25 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    {
+      name: 'public-supabase-config',
+      apply: 'build',
+      writeBundle({ dir }) {
+        const supabaseUrl = process.env.SUPABASE_URL?.trim();
+        const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+        // Leave the static file alone for local builds and unconfigured previews.
+        if (!supabaseUrl && !supabasePublishableKey && process.env.VERCEL_ENV !== 'production') return;
+        if (!supabaseUrl || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(supabaseUrl)) {
+          throw new Error('Set SUPABASE_URL to the HTTPS project URL from Supabase.');
+        }
+        if (!supabasePublishableKey || !/^sb_publishable_[\w-]+$/.test(supabasePublishableKey)) {
+          throw new Error('Set SUPABASE_PUBLISHABLE_KEY to a public sb_publishable_ key.');
+        }
+        // Write before Workbox precaches config.js so key changes update offline clients.
+        const config = JSON.stringify({ supabaseUrl, supabasePublishableKey });
+        writeFileSync(join(dir!, 'config.js'), `window.SYSTEM_CONFIG = ${config};\n`);
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/*.png'],

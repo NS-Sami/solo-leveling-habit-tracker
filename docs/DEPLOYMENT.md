@@ -46,9 +46,7 @@ The Vite config uses `base: './'`, so it works under any sub-path without change
 
 ### Option B: Vercel
 
-1. Go to <https://vercel.com/new> and import the GitHub repo.
-2. Framework preset **Vite** (auto-detected). Build: `npm run build`, output: `dist`.
-3. Deploy. You get `https://the-system-xxx.vercel.app`.
+Follow [Deploy to Vercel and sync your devices](VERCEL.md). Configure both Supabase variables before the first production build.
 
 ### Option C: Netlify drop (no Git)
 

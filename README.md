@@ -153,6 +153,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 🚀 Put it online with accounts (free)
 
+**Using Vercel?** Follow the [Vercel and Supabase setup guide](docs/VERCEL.md) for phone and laptop sync. Leave `public/config.js` blank and enter the two public values in Vercel. The steps below are for Cloudflare.
+
 **Supabase** stores accounts and progress. **Cloudflare** hosts the website and gives you a free address. Both are free, and neither needs a credit card.
 
 > **Why not host the website on Supabase too?** On the free plan, Supabase can't serve websites: pages come out as plain text. Making it work needs Supabase Pro plus a paid custom domain, about $35/month. The research and a comparison of other hosts is in [docs/HOSTING.md](docs/HOSTING.md).
